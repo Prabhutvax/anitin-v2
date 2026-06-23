@@ -59,19 +59,22 @@ class VoiceAgent:
         timings = []
 
         async for chunk in communicate.stream():
+            #print(chunk["type"]) (was using this for debugging)
             if chunk["type"] == "audio":
                 audio_chunks.append(chunk["data"])
             elif chunk["type"] == "WordBoundary":
                 timings.append(WordTiming(
                     word=chunk["text"],
-                    start=chunk["offset"] / 10_000_000,     # 100ns → seconds
+                    start=chunk["offset"] / 10_000_000,  # convert to seconds
                     duration=chunk["duration"] / 10_000_000,
                 ))
 
         with open(out_path, "wb") as f:
             for chunk in audio_chunks:
                 f.write(chunk)
-
+        if not timings:
+            print("[VoiceAgent] No word boundaries found, using estimated timings")
+            return self._gtts(text, out_path)
         return timings
 
     # ── gTTS fallback ─────────────────────────────────────────────────────────

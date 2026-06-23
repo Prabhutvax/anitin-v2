@@ -30,7 +30,16 @@ SCENE PLANNING RULES:
 9. duration_seconds must sum to within 5 seconds of total_duration
 10. subtitle_style: use "highlight" for key moments, "bold" for emphasis, "normal" elsewhere
 
-Return ONLY valid JSON. No markdown, no explanation, no code blocks."""
+Return ONLY STRICT VALID JSON.
+
+Rules:
+- Every string value MUST be enclosed in double quotes.
+- Do not use comments.
+- Do not omit quotes around text fields.
+- Output must be directly parseable by Python json.loads().
+- No markdown fences.
+- No explanations.
+- No text before or after the JSON."""
 
 
 USER_PROMPT_TEMPLATE = """Topic: {topic}
@@ -75,8 +84,13 @@ class ScenePlannerAgent:
             script=script.script,
         )
 
-        data = call_llm_json(SYSTEM_PROMPT, prompt, max_tokens=2500)
+        data = call_llm_json(
+            SYSTEM_PROMPT,
+            prompt,
+            max_tokens=2500
+        )
         plan = self._parse(data, script)
+
 
         print(f"[ScenePlannerAgent] ✓ {plan.scene_count} scenes planned, total {plan.total_duration:.1f}s")
         for s in plan.scenes:

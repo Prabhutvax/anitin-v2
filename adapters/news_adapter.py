@@ -31,15 +31,16 @@ class NewsAdapter(BaseSourceAdapter):
             for url, title in articles:
                 time.sleep(random.uniform(0.8, 2.0))  # polite rate limit
                 content = self._fetch_article(client, url)
-                if content and len(content) > 150:
-                    documents.append(ResearchDocument(
-                        title=title,
-                        content=content[:4000],
-                        engagement_score=0.75,
-                        source=SourceType.NEWS,
-                        source_url=url,
-                        published_at=datetime.utcnow().isoformat(),
-                    ))
+                if not content: 
+                    content = title 
+                documents.append(ResearchDocument(
+                    title=title,
+                    content=content[:4000],
+                    engagement_score=0.75,
+                    source=SourceType.NEWS,
+                    source_url=url,
+                    published_at=datetime.utcnow().isoformat(),
+                ))
                 if len(documents) >= limit:
                     break
 
@@ -115,8 +116,12 @@ class NewsAdapter(BaseSourceAdapter):
     def _fetch_article(self, client: httpx.Client, url: str) -> Optional[str]:
         """Fetch and extract main text from a news article URL."""
         try:
+            #print(f"Fetching: {url}")
             resp = client.get(url, timeout=self.TIMEOUT)
+            #print("Final URL:", str(resp.url))
+            #print("Status:", resp.status_code)
             soup = BeautifulSoup(resp.text, "html.parser")
+            #print("HTML length:", len(resp.text))
 
             # Remove noise
             for tag in soup(["script", "style", "nav", "header", "footer", "aside", "ads"]):

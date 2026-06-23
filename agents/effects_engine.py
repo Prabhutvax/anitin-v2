@@ -39,7 +39,7 @@ class EffectsEngine:
             ImageClip(asset.local_path)
             .set_duration(scene.duration_seconds)
         )
-        clip = self._fit_to_frame(clip)
+        clip = self._fit_to_frame(asset.local_path, clip.duration)
 
         effect_map = {
             Emphasis.ZOOM_IN:   self._zoom_in,
@@ -52,17 +52,18 @@ class EffectsEngine:
         fn = effect_map.get(scene.emphasis, lambda c, s: c)
         return fn(clip, scene)
 
-    def _fit_to_frame(self, clip):
+    def _fit_to_frame(self, image_path, duration):
         """
         Scale and center-crop to exactly W×H (1080×1920).
         Adds 15% extra on each side so Ken Burns / zoom has room to move.
         """
-        from moviepy.editor import ImageClip
+        
         from PIL import Image as PILImage
+        from moviepy.editor import ImageClip
         import numpy as np
 
         # Load PIL image for resize
-        img = PILImage.open(clip.filename).convert("RGB")
+        img = PILImage.open(image_path).convert("RGB")
         w, h = img.size
 
         # Scale to fill the target frame with 15% overflow margin
@@ -80,11 +81,11 @@ class EffectsEngine:
         img = img.crop((x0, y0, x0 + self.W, y0 + self.H))
 
         arr = np.array(img)
-        duration = clip.duration
+        
 
         # Return as new ImageClip from numpy array
-        from moviepy.editor import ImageClip as IC
-        return IC(arr).set_duration(duration)
+       
+        return ImageClip(arr).set_duration(duration)
 
     # ── Motion effects ────────────────────────────────────────────────────────
 

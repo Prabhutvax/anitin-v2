@@ -121,7 +121,7 @@ class AssemblyAgent:
     # ── Transitions ───────────────────────────────────────────────────────────
 
     def _apply_transitions(self, scene_clips: list) -> list:
-        from moviepy.video.fx.all import fadein, fadeout, crossfadein
+        from moviepy.video.fx.all import fadein, fadeout
 
         result = []
         for i, (clip, scene) in enumerate(scene_clips):
@@ -133,7 +133,7 @@ class AssemblyAgent:
             elif t == Transition.FADE:
                 clip = clip.fx(fadein, 0.5)
             elif t == Transition.CROSS_DISSOLVE:
-                clip = clip.fx(crossfadein, 0.4)
+                clip = clip.fx(fadein, 0.4)
             # Transition.CUT: no effect needed
 
             # Last clip fades out
