@@ -9,7 +9,7 @@ from utils.models import (
     ScriptOutput, ScenePlan, Scene,
     Emphasis, Transition, VisualType
 )
-from utils.llm import call_llm_json
+from utils.llm import call_llm, _parse_json
 
 
 SYSTEM_PROMPT = """You are a professional short-form video director and cinematographer.
@@ -75,7 +75,12 @@ class ScenePlannerAgent:
             script=script.script,
         )
 
-        data = call_llm_json(SYSTEM_PROMPT, prompt, max_tokens=2500)
+        raw = call_llm(SYSTEM_PROMPT, prompt, max_tokens=2500)
+        print("\n========== RAW OLLAMA RESPONSE ==========")
+        print(raw)
+        print("=========================================\n")
+
+        data = _parse_json(raw)
         plan = self._parse(data, script)
 
         print(f"[ScenePlannerAgent] ✓ {plan.scene_count} scenes planned, total {plan.total_duration:.1f}s")
