@@ -89,10 +89,8 @@ class AssemblyAgent:
         video = video.set_audio(final_audio)
 
         # ── Step 6: Burn subtitles ────────────────────────────────────────────
-        print("  Burning subtitles...")
-        subtitle_clips = self._build_subtitle_clips(subtitle_output)
-        if subtitle_clips:
-            video = CompositeVideoClip([video] + subtitle_clips)
+        print("skipping subtitles for debugging") #will write the full code here aftert debug
+        
 
         # ── Step 7: Export ────────────────────────────────────────────────────
         print(f"  Exporting to: {output_path}")
